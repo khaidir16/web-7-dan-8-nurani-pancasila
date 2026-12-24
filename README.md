@@ -64,7 +64,10 @@ Memerlukan Python dengan paket `playwright` dan Chromium:
 
 ```bash
 python3 tests/test_app.py
+BROWSER=webkit python3 tests/test_app.py   # mesin Safari (iPhone/iPad)
 ```
+
+Tampilan sudah diperiksa di emulasi Pixel 7 dan Galaxy S8 (Chromium) serta iPhone 14 dan iPhone SE (WebKit). Di layar sempit, stepper bergulir ke samping dan menu tampil sebagai kisi dua kolom. Di iPhone/iPad, Safari dapat menghapus data situs yang tidak dibuka selama 7 hari, sehingga halaman Portofolio dan Pengaturan menampilkan pengingat untuk mengekspor portofolio secara berkala.
 
 ## Catatan konten
 

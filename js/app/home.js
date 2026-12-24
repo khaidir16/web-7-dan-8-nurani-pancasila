@@ -246,7 +246,7 @@
             ${opt(0.8, s.ttsRate, "Lambat")}${opt(0.95, s.ttsRate, "Normal")}${opt(1.15, s.ttsRate, "Cepat")}</select>
             <span class="hint">Fitur bacakan memakai suara bawaan browser, sehingga teks tidak dikirim ke server.</span></div>
           <h3>Penyimpanan</h3>
-          <p class="small">Data tersimpan di browser ini (± ${kb} KB). Data akan hilang jika riwayat atau data situs dihapus. Cadangkan lewat <a href="#/portofolio">Portofolio</a>.</p>
+          <p class="small">Data tersimpan di browser ini (± ${kb} KB). Data akan hilang jika riwayat atau data situs dihapus. Cadangkan lewat <a href="#/portofolio">Portofolio</a>.</p>${App.iosStorageNote()}
         </section>
       </div>`;
   };

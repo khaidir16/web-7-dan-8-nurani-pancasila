@@ -2,6 +2,7 @@
 
 Jalankan dari akar proyek:  python3 tests/test_app.py
 Server statis dijalankan otomatis pada port acak.
+Untuk menguji mesin Safari (iPhone/iPad): BROWSER=webkit python3 tests/test_app.py
 """
 import functools
 import http.server
@@ -22,9 +23,15 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class ThreadedServer(socketserver.ThreadingTCPServer):
+    """WebKit dapat menahan koneksi tetap terbuka, sehingga server berutas tunggal macet."""
+
+    daemon_threads = True
+
+
 def start_server():
     handler = functools.partial(QuietHandler, directory=ROOT)
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    httpd = ThreadedServer(("127.0.0.1", 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
@@ -35,7 +42,7 @@ class Base(unittest.TestCase):
         cls.httpd = start_server()
         cls.url = f"http://127.0.0.1:{cls.httpd.server_address[1]}/index.html"
         cls.pw = sync_playwright().start()
-        cls.browser = cls.pw.chromium.launch()
+        cls.browser = getattr(cls.pw, os.environ.get("BROWSER", "chromium")).launch()
 
     @classmethod
     def tearDownClass(cls):
@@ -53,6 +60,12 @@ class Base(unittest.TestCase):
         page.on("dialog", lambda d: d.accept())
         page.goto(self.url)
         return ctx, page
+
+
+def go(page, url, route):
+    """Pindah rute lalu tunggu render selesai; WebKit menjalankan hashchange setelah goto kembali."""
+    page.goto(url + "#/" + route)
+    page.wait_for_function("r => document.getElementById('app').dataset.route === r", arg="#/" + route)
 
 
 class CoreLogic(Base):
@@ -118,7 +131,7 @@ class EndToEnd(Base):
         self.assertIn("Nisa <img src=x onerror=alert(1)>", page.inner_text("#app"))
 
         # ---- CTL: tata tertib sekolah ----
-        page.goto(self.url + "#/aturan/sekolah")
+        go(page, self.url, "aturan/sekolah")
         self.assertTrue(page.locator(".stepper button[data-stage='2']").is_disabled())
         page.fill("textarea[name='pengalaman']", "Harus datang pagi")
         self.submit(page, "ctl1")
@@ -261,7 +274,7 @@ class EndToEnd(Base):
         self.assertEqual(vct["s7"]["hari"], 3)
 
         # ---- Kuis (jawab semua benar) ----
-        page.goto(self.url + "#/kuis")
+        go(page, self.url, "kuis")
         page.click("button[data-action='quiz-start']")
         answers = page.evaluate("() => Object.fromEntries(DATA.QUIZ.map(q => [q.id, q.answer]))")
         for qid, ans in answers.items():
@@ -270,7 +283,7 @@ class EndToEnd(Base):
         self.assertIn("Tuntas", page.inner_text("#app"))
 
         # ---- Refleksi & sikap ----
-        page.goto(self.url + "#/refleksi")
+        go(page, self.url, "refleksi")
         page.fill("textarea[name='r1']", "CTL mengaitkan aturan dengan kehidupan, VCT menggali nilainya")
         self.submit(page, "refleksi")
         page.click("#rtab-sikap")
@@ -280,11 +293,11 @@ class EndToEnd(Base):
         self.assertIn("Sangat Baik", page.inner_text("#app"))
 
         # ---- Beranda menampilkan progres ----
-        page.goto(self.url + "#/beranda")
+        go(page, self.url, "beranda")
         self.assertEqual(page.inner_text("#app").count("7/21"), 2)
 
         # ---- LKPD ----
-        page.goto(self.url + "#/lkpd")
+        go(page, self.url, "lkpd")
         self.assertIn("Aturan di Rumah Dina", page.inner_text("#lkpd-preview"))
         page.select_option("#lk-item", "sekolah")
         page.check("input[data-key='filled']")
@@ -297,7 +310,7 @@ class EndToEnd(Base):
         self.assertTrue(dl.value.suggested_filename.endswith("-terisi.doc"))
 
         # ---- Ekspor portofolio ----
-        page.goto(self.url + "#/portofolio")
+        go(page, self.url, "portofolio")
         self.assertIn("Tata Tertib Kelas 4 (Sekolah) — 7/7 tahap", page.inner_text("#app"))
         self.assertIn("Lembar Jawaban di Meja Sebelah (Kejujuran) — 7/7 langkah", page.inner_text("#app"))
         with page.expect_download() as dl:
@@ -311,11 +324,11 @@ class EndToEnd(Base):
 
         # ---- Dosen ----
         dctx, dpage = self.new_page()
-        dpage.goto(self.url + "#/dosen")
+        go(dpage, self.url, "dosen")
         dpage.set_input_files("input[data-change='dosen-import']", pf_path)
         self.assertIn("2201007", dpage.inner_text("#app"))
         self.assertEqual(dpage.locator("#app td img").count(), 0)
-        dpage.goto(self.url + "#/dosen/2201007")
+        go(dpage, self.url, "dosen/2201007")
         for c in ["c1", "c2", "c3", "c4", "c5", "c6"]:
             dpage.check(f"#rb-ctl-{c}-4")
         for c in ["v1", "v2", "v3", "v4", "v5", "v6"]:
@@ -331,7 +344,7 @@ class EndToEnd(Base):
             dpage.click("button[data-action='dosen-feedback']")
         fb_path = os.path.join(tmp, dl.value.suggested_filename)
         dl.value.save_as(fb_path)
-        dpage.goto(self.url + "#/dosen")
+        go(dpage, self.url, "dosen")
         with dpage.expect_download() as dl:
             dpage.click("button[data-action='dosen-csv']")
         csv_path = os.path.join(tmp, "rekap.csv")
@@ -344,7 +357,7 @@ class EndToEnd(Base):
         dctx.close()
 
         # ---- Mahasiswa impor umpan balik ----
-        page.goto(self.url + "#/portofolio")
+        go(page, self.url, "portofolio")
         page.set_input_files("input[data-change='import-feedback']", fb_path)
         page.wait_for_selector("text=Umpan balik dosen")
         self.assertIn("perpanjang jurnal", page.inner_text("#app"))
@@ -359,7 +372,7 @@ class EndToEnd(Base):
         self.assertIn("bukan portofolio NURANI", page.inner_text("#toast"))
 
         # ---- Aksesibilitas ----
-        page.goto(self.url + "#/pengaturan")
+        go(page, self.url, "pengaturan")
         page.select_option("#set-scale", "1.3")
         page.check("input[data-key='contrast']")
         self.assertTrue(page.evaluate("document.documentElement.classList.contains('contrast')"))
@@ -367,7 +380,7 @@ class EndToEnd(Base):
         self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--scale').trim()"), "1.3")
 
         for route in ["beranda", "materi", "aturan", "dilema", "kuis", "refleksi", "lkpd", "portofolio", "dosen", "pengaturan", "tidak-ada"]:
-            page.goto(self.url + "#/" + route)
+            go(page, self.url, route)
             self.assertTrue(page.inner_text("#app h1"))
 
         self.assertEqual(self.errors, [])

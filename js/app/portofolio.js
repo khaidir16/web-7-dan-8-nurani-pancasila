@@ -79,6 +79,7 @@
         ${fb.catatan ? block("Catatan dosen", fb.catatan) : ""}</section>`
       : "";
     return `<div class="page-head"><h1>Portofolio</h1><p>Ringkasan seluruh kegiatan. Ekspor berkas portofolio (.json) untuk dikirim ke dosen, lalu impor berkas umpan balik dari dosen.</p></div>
+      ${App.iosStorageNote()}
       <div class="grid grid-2">
         <section class="card"><h2>Identitas</h2>${
           p.nama && p.nim

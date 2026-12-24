@@ -214,6 +214,13 @@
     root.classList.toggle("reduce-motion", Boolean(s.motion));
   };
 
+  // ---------- Perangkat ----------
+  App.isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  App.iosStorageNote = () =>
+    App.isIOS()
+      ? `<p class="alert alert-warn small">Di iPhone/iPad, Safari dapat menghapus data situs yang tidak dibuka selama 7 hari. Ekspor portofolio secara berkala sebagai cadangan.</p>`
+      : "";
+
   // ---------- Konfeti perayaan ----------
   App.reducedMotion = () =>
     Boolean(App.state.settings.motion) || (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -255,7 +262,8 @@
     resetSpeakBtn();
     if (wasSame) return;
     // Kalimat dibacakan satu per satu: utterance panjang sering terpotong di Chrome.
-    const parts = String(text).split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+    // Tanpa regex lookbehind, yang baru didukung Safari iOS 16.4.
+    const parts = String(text).replace(/([.!?])\s+/g, "$1\n").split(/\n+/).map((s) => s.trim()).filter(Boolean);
     if (parts.length === 0) return;
     const voice = synth.getVoices().find((v) => /^(id|in)[-_]/i.test(v.lang));
     parts.forEach((part, i) => {

@@ -26,6 +26,7 @@
     const activeId = document.activeElement && document.activeElement.id;
     App.stopSpeaking();
     app.dataset.page = r.page;
+    app.dataset.route = location.hash;
     // Animasi masuk hanya diputar saat rute berganti, bukan setiap kali form disimpan.
     app.classList.toggle("enter", location.hash !== lastHash);
     lastHash = location.hash;
@@ -37,6 +38,13 @@
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    // Di layar sempit stepper bergulir ke samping; tahap aktif digeser ke tengah.
+    const curStep = app.querySelector(".stepper button.current");
+    if (curStep) {
+      const list = curStep.closest(".stepper");
+      const li = curStep.parentElement;
+      if (list.scrollWidth > list.clientWidth) list.scrollLeft = li.offsetLeft - list.offsetLeft - (list.clientWidth - li.clientWidth) / 2;
+    }
     const titleEl = app.querySelector("h1");
     document.title = (titleEl ? titleEl.textContent.trim() + " · " : "") + "NURANI Pancasila";
     let target = null;

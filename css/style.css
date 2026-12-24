@@ -596,3 +596,26 @@ html.contrast .topic-card .band,
 html.contrast .site-footer,
 html.contrast .section-title { background-image: none; }
 html.contrast .page-head::after { display: none; }
+
+/* ---------- Penyesuaian layar HP (Android dan iOS) ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Notifikasi selebar isinya, bukan setengah layar. */
+.toast { width: max-content; max-width: min(560px, calc(100vw - 32px)); text-align: center; }
+@media (max-width: 1200px) {
+  .main-nav a { white-space: normal; line-height: 1.25; }
+}
+@media (max-width: 380px) {
+  .main-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main-nav a { font-size: 0.82rem; padding: 9px 10px; }
+}
+/* Stepper tujuh langkah bergulir ke samping agar tidak memakan tinggi layar. */
+@media (max-width: 760px) {
+  .stepper { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 6px 10px 2px; gap: 10px; -webkit-overflow-scrolling: touch; }
+  .stepper li { flex: 0 0 138px; scroll-snap-align: center; }
+  .stepper button { min-height: 88px; }
+}
+/* Di layar sentuh, efek sorot tidak tertinggal setelah diketuk. */
+@media (hover: none) {
+  .card-link:hover, .option:hover, a.flow-step:hover, .stepper button:hover:not(:disabled), .main-nav a:hover, .btn:hover { transform: none; }
+  .card-link:hover { box-shadow: var(--pop); }
+}

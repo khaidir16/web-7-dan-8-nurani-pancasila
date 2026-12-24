@@ -16,7 +16,7 @@
   const SCHEMA_VERSION = 1;
 
   function esc(value) {
-    return String(value ?? "")
+    return String(value === null || value === undefined ? "" : value)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -239,7 +239,7 @@
   }
 
   function csvCell(value) {
-    const s = String(value ?? "");
+    const s = String(value === null || value === undefined ? "" : value);
     return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
