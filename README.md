@@ -25,7 +25,7 @@ Semua data tersimpan di `localStorage` browser (kunci `nurani.v1` dan `nurani.do
 
 > Mode dosen tidak memakai login, sehingga data dosen hanya tersimpan di perangkat yang dipakai. Gunakan perangkat pribadi.
 
-Arsitektur, tampilan, dan fondasi (router, penyimpanan, rubrik berbobot, diff kata, pencocokan, portofolio, mode dosen) mengikuti website PRAKARSA (PBL + PjBL) dan JELAJAH (Discovery + Inquiry) agar seragam. Tampilan NURANI memakai ungu nila untuk CTL dan merah mawar untuk VCT, dengan aksen emas, ilustrasi hero, dan banner per kegiatan.
+Arsitektur, tampilan, dan fondasi (router, penyimpanan, rubrik berbobot, diff kata, pencocokan, portofolio, mode dosen) mengikuti website PRAKARSA (PBL + PjBL) dan JELAJAH (Discovery + Inquiry) agar seragam. Tampilan NURANI mengikuti gaya ceria RAGAM (Group Investigation + Make a Match/TGT): garis tepi tebal, bayangan bergeser, warna cerah, papan judul berikon, dan maskot hati berbintang. Motif batik kawung, parang, dan mega mendung muncul tipis di latar, hero, papan judul, dan footer. Animasi ringan (maskot bergerak, kartu muncul bergiliran, kartu situasi berputar saat dibuka, progres terisi, dan konfeti saat kegiatan tuntas atau kuis lulus) mati otomatis jika opsi "Kurangi animasi" aktif.
 
 ## Menjalankan
 

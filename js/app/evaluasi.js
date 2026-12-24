@@ -97,6 +97,7 @@
     App.state.quiz.attempts.push({ at: App.now(), score: r.score, correct: r.correct, total: r.total, answers: Object.assign({}, q.answers) });
     App.save();
     App.render({ focus: true });
+    if (r.score >= D.QUIZ_KKM) App.confetti();
     window.scrollTo(0, 0);
   };
 

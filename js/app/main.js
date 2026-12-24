@@ -18,13 +18,19 @@
    * Render ulang halaman aktif. Elemen yang sedang fokus dikembalikan fokusnya
    * (berdasarkan id) agar pengguna keyboard tidak kehilangan posisi.
    */
+  let lastHash = null;
   App.render = function (opts) {
     const o = opts || {};
     const r = parseRoute();
     const page = App.pages[r.page] && r.page !== "notfound" ? App.pages[r.page] : App.pages.notfound;
     const activeId = document.activeElement && document.activeElement.id;
     App.stopSpeaking();
+    app.dataset.page = r.page;
+    // Animasi masuk hanya diputar saat rute berganti, bukan setiap kali form disimpan.
+    app.classList.toggle("enter", location.hash !== lastHash);
+    lastHash = location.hash;
     app.innerHTML = page(...r.params);
+    App.ui.fresh = null;
     nav.querySelectorAll("a[data-nav]").forEach((a) => {
       const on = a.dataset.nav === r.page;
       a.classList.toggle("active", on);

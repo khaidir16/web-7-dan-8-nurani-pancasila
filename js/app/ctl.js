@@ -34,20 +34,17 @@
     const cards = D.CTL_ACTIVITIES.map((a) => {
       const done = C.countDone(App.stagesDone(App.state.ctl[a.id]), TOTAL);
       const vct = D.DILEMMAS.find((d) => d.id === a.vct);
-      return `<a class="card card-link activity ctl" href="#/aturan/${a.id}">
-        <div class="card-banner" aria-hidden="true"><span class="banner-tag">CTL · ${esc(a.lingkungan)}</span><span class="banner-icon">${esc(a.ikon)}</span></div>
-        <div class="card-body">
-        <div class="row-between"><span class="chip info">Lingkungan ${esc(a.lingkungan)}</span>${done === TOTAL ? '<span class="chip ok">Tuntas</span>' : ""}</div>
-        <h3 style="margin-top:10px">${esc(a.judul)}</h3>
+      return `<a class="card card-link topic-card ctl" href="#/aturan/${a.id}">
+        <div class="band"><span class="big" aria-hidden="true">${esc(a.ikon)}</span><span class="row"><span class="chip info">${esc(a.fase)}</span>${done === TOTAL ? '<span class="chip ok">✓ Tuntas</span>' : ""}</span></div>
+        <div class="body"><h3>${esc(a.judul)}</h3>
         <p class="small muted">${esc(a.ringkas)}</p>
-        <p class="small"><strong>${esc(a.fase)}</strong>${vct ? ` · Lanjut ke dilema: ${esc(vct.nilai)}` : ""}</p>
+        <p class="small"><strong>Lingkungan ${esc(a.lingkungan)}</strong>${vct ? ` · Lanjut ke dilema: ${esc(vct.nilai)}` : ""}</p>
         <p>${App.silaChips(a.sila)}</p>
-        <p class="small muted">${done}/${TOTAL} tahap</p>${App.progressBar(done, TOTAL, "Progres " + a.judul)}
-        </div>
+        <p class="small muted">${done}/${TOTAL} tahap</p>${App.progressBar(done, TOTAL, "Progres " + a.judul)}</div>
       </a>`;
     }).join("");
-    return `<div class="page-hero ctl"><div class="hero-icon" aria-hidden="true">🏠</div><div><h1>Aturan Nyata (CTL)</h1>
-      <p>Kaitkan aturan di rumah, sekolah, dan masyarakat dengan pengalaman nyata melalui tujuh komponen Contextual Teaching and Learning. Tahap berikutnya terbuka setelah tahap sebelumnya selesai.</p></div></div>
+    return `<div class="page-head"><h1>Aturan Nyata (CTL)</h1>
+      <p>Kaitkan aturan di rumah, sekolah, dan masyarakat dengan pengalaman nyata melalui tujuh komponen Contextual Teaching and Learning. Tahap berikutnya terbuka setelah tahap sebelumnya selesai.</p></div>
       <div class="grid grid-3">${cards}</div>`;
   };
 
@@ -60,7 +57,7 @@
     App.ui.ctlStage[id] = cur;
     const panel = [null, s1, s2, s3, s4, s5, s6, s7][cur](a, st);
     return `<p class="breadcrumb"><a href="#/aturan">Aturan Nyata</a> / ${esc(a.judul)}</p>
-      <div class="page-hero ctl"><div class="hero-icon" aria-hidden="true">${esc(a.ikon)}</div><div><h1>${esc(a.judul)}</h1><p class="row"><span class="chip">CTL · Lingkungan ${esc(a.lingkungan)}</span><span class="chip">${esc(a.fase)}</span>${App.silaChips(a.sila)}</p></div></div>
+      <div class="page-head" style="--ph-icon:'${esc(a.ikon)}'"><h1>${esc(a.judul)}</h1><p class="row"><span class="chip info">CTL · Lingkungan ${esc(a.lingkungan)}</span><span class="chip">${esc(a.fase)}</span>${App.silaChips(a.sila)}</p></div>
       <section class="case-reader" aria-labelledby="ctx-title">
         <div class="row-between"><h2 id="ctx-title" style="font-size:1.1rem;margin:0">Konteks nyata</h2>${App.speakBtn("ctx-text")}</div>
         <div id="ctx-text">${a.konteks.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
@@ -96,7 +93,7 @@
     const cards = a.situasi
       .map((o) =>
         opened.has(o.id)
-          ? `<div class="clue open"><div class="clue-title"><span class="clue-ikon" aria-hidden="true">${esc(o.ikon)}</span>${esc(o.judul)}</div><p class="small" style="margin:0">${esc(o.isi)}</p></div>`
+          ? `<div class="clue open${App.ui.fresh === o.id ? " fresh" : ""}"><div class="clue-title"><span class="clue-ikon" aria-hidden="true">${esc(o.ikon)}</span>${esc(o.judul)}</div><p class="small" style="margin:0">${esc(o.isi)}</p></div>`
           : `<div class="clue"><div class="clue-title"><span class="clue-ikon" aria-hidden="true">👀</span>${esc(o.judul)}</div>
             <button type="button" class="btn btn-secondary btn-sm" data-action="ctl-obs" data-id="${a.id}" data-obs="${o.id}" id="obs-${o.id}">Amati situasi</button></div>`
       )
@@ -266,6 +263,7 @@
   App.actions["ctl-obs"] = (el) => {
     const st = actState(el.dataset.id);
     if (!st.opened.includes(el.dataset.obs)) st.opened.push(el.dataset.obs);
+    App.ui.fresh = el.dataset.obs;
     App.save();
     const a = findAct(el.dataset.id);
     const nextClosed = a.situasi.find((o) => !st.opened.includes(o.id));
@@ -382,6 +380,7 @@
     const hari = C.distinctDays(st.jurnal);
     if (hari < MIN_HARI) return App.toast(`Isi jurnal minimal ${MIN_HARI} hari berbeda.`, true);
     complete(a.id, "s7", { hari, ketaatan: App.ctlCompliance(a, st.jurnal) }, "Jurnal selesai. Kegiatan CTL tuntas!");
+    App.confetti();
   };
 
   App.draftHooks.ctl6 = function (form, el) {

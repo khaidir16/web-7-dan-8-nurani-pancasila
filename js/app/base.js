@@ -214,6 +214,27 @@
     root.classList.toggle("reduce-motion", Boolean(s.motion));
   };
 
+  // ---------- Konfeti perayaan ----------
+  App.reducedMotion = () =>
+    Boolean(App.state.settings.motion) || (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  App.confetti = function () {
+    if (App.reducedMotion()) return;
+    const colors = ["#d97706", "#be185d", "#15803d", "#0369a1", "#0f766e", "#fbbf24"];
+    const box = document.createElement("div");
+    box.className = "confetti";
+    box.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 70; i += 1) {
+      const piece = document.createElement("i");
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = Math.random() * 0.6 + "s";
+      piece.style.transform = "rotate(" + Math.round(Math.random() * 360) + "deg)";
+      box.appendChild(piece);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 3600);
+  };
+
   // ---------- Bacakan (Web Speech API, tanpa server) ----------
   let speakingBtn = null;
   function resetSpeakBtn() {

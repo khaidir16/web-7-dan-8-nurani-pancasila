@@ -29,49 +29,45 @@
     App.render();
   };
 
-  const FLOW_TAG = { ctl: "CTL", vct: "VCT", both: "CTL + VCT" };
-  const flowHTML = () =>
-    D.INTEGRATION_FLOW.map(
-      (f) => `<div class="flow-step ${f.model}"><span class="flow-tag">${FLOW_TAG[f.model]}</span><strong>${esc(f.label)}</strong><span class="small">${esc(f.detail)}</span></div>`
-    ).join("");
-
-  // Ilustrasi hero: rumah, sekolah, dan lampu lalu lintas (aturan) dengan hati berbintang (nilai).
-  const HERO_ART = `<svg viewBox="0 0 360 300" aria-hidden="true" focusable="false">
-    <circle cx="180" cy="150" r="138" fill="rgba(255,255,255,0.10)"/>
-    <circle cx="180" cy="150" r="104" fill="rgba(255,255,255,0.08)"/>
-    <rect x="30" y="236" width="300" height="34" rx="17" fill="rgba(255,255,255,0.18)"/>
-    <path d="M60 252h240" stroke="#fff" stroke-width="3" stroke-dasharray="12 10" opacity="0.6"/>
-    <g>
-      <path d="M44 160l46-38 46 38z" fill="#f2c94c"/>
-      <rect x="54" y="158" width="72" height="80" rx="6" fill="#fff"/>
-      <rect x="80" y="196" width="22" height="42" rx="4" fill="#4b3a9e"/>
-      <rect x="62" y="172" width="16" height="16" rx="3" fill="#cfc6f5"/>
-      <rect x="104" y="172" width="16" height="16" rx="3" fill="#cfc6f5"/>
+  // Maskot hero disisipkan langsung agar bagian tubuhnya dapat dianimasikan dengan CSS.
+  const MASCOT = `<svg class="mascot" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+  <ellipse class="m-shadow" cx="100" cy="210" rx="64" ry="8" fill="#1f2544" opacity=".15"/>
+  <path class="m-arm-l" d="M34 122c-16 2-24 14-24 26" fill="none" stroke="#1f2544" stroke-width="7" stroke-linecap="round"/>
+  <g class="m-arm-r">
+    <path d="M166 116c14-8 22-22 22-38" fill="none" stroke="#1f2544" stroke-width="7" stroke-linecap="round"/>
+    <g class="m-scale" stroke="#1f2544" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M188 80V52" fill="none"/><path d="M170 52h36" fill="none"/>
+      <path d="M170 52l-8 16h16z" fill="#fbbf24"/><path d="M206 52l-8 16h16z" fill="#fbbf24"/>
     </g>
-    <g>
-      <rect x="226" y="150" width="104" height="88" rx="6" fill="#fff"/>
-      <path d="M218 152l60-30 60 30z" fill="#ec5f7f"/>
-      <rect x="270" y="200" width="18" height="38" rx="3" fill="#b4234a"/>
-      ${[236, 256, 292, 312].map((x) => `<rect x="${x}" y="166" width="12" height="14" rx="2" fill="#fbd3dc"/>`).join("")}
-      <path d="M279 122V84" stroke="#fff" stroke-width="3"/>
-      <rect x="280" y="84" width="30" height="10" fill="#e02b2b"/><rect x="280" y="94" width="30" height="10" fill="#fff"/>
-    </g>
-    <g>
-      <rect x="174" y="176" width="10" height="64" rx="3" fill="#2e2366"/>
-      <rect x="160" y="122" width="38" height="76" rx="12" fill="#2e2366"/>
-      <circle cx="179" cy="140" r="9" fill="#ff5a5a"/><circle cx="179" cy="161" r="9" fill="#f2c94c"/><circle cx="179" cy="182" r="9" fill="#4cd07d"/>
-    </g>
-    <g transform="translate(180 62)">
-      <circle r="40" fill="#fff"/>
-      <path d="M0 22S-22 9-22-6c0-7 5-12 11-12 5 0 8 3 11 7 3-4 6-7 11-7 6 0 11 5 11 12C22 9 0 22 0 22z" fill="#b4234a"/>
-      <path d="M0-12l2.6 5.3 5.8.8-4.2 4.1 1 5.8L0 1.3-5.2 4l1-5.8-4.2-4.1 5.8-.8z" fill="#f2c94c"/>
-    </g>
-    <circle cx="96" cy="88" r="6" fill="#f2c94c"/><circle cx="276" cy="52" r="4" fill="#fff"/><circle cx="318" cy="112" r="5" fill="#f2c94c"/><circle cx="40" cy="126" r="4" fill="#fff"/>
+  </g>
+  <path d="M100 200S26 160 26 100c0-26 18-44 41-44 15 0 26 8 33 20 7-12 18-20 33-20 23 0 41 18 41 44 0 60-74 100-74 100z" fill="#fff" stroke="#1f2544" stroke-width="7" stroke-linejoin="round"/>
+  <path class="m-star" d="M100 6l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#fbbf24" stroke="#1f2544" stroke-width="5" stroke-linejoin="round"/>
+  <g class="m-eye"><circle cx="76" cy="112" r="9" fill="#1f2544"/><circle cx="79" cy="109" r="3" fill="#fff"/></g>
+  <g class="m-eye"><circle cx="124" cy="112" r="9" fill="#1f2544"/><circle cx="127" cy="109" r="3" fill="#fff"/></g>
+  <circle cx="60" cy="132" r="9" fill="#fb7185" opacity=".6"/><circle cx="140" cy="132" r="9" fill="#fb7185" opacity=".6"/>
+  <path d="M82 136c10 14 28 14 36 0" fill="none" stroke="#1f2544" stroke-width="6" stroke-linecap="round"/>
+  <g class="m-dots"><circle cx="72" cy="166" r="6" fill="#d97706"/><circle cx="86" cy="172" r="6" fill="#be185d"/><circle cx="100" cy="175" r="6" fill="#15803d"/><circle cx="114" cy="172" r="6" fill="#0369a1"/><circle cx="128" cy="166" r="6" fill="#0f766e"/></g>
   </svg>`;
 
-  const ring = (done, total, theme) => {
+  // Pos peta belajar: tujuan tautan dan syarat selesai untuk setiap langkah alur terpadu.
+  const anyStage = (store, list, key) => list.some((x) => store[x.id] && store[x.id][key]);
+  const STATIONS = [
+    { href: "#/aturan", emo: "🏠", done: (s) => anyStage(s.ctl, D.CTL_ACTIVITIES, "s2") },
+    { href: "#/aturan", emo: "🗣️", done: (s) => anyStage(s.ctl, D.CTL_ACTIVITIES, "s5") },
+    { href: "#/dilema", emo: "⚖️", done: (s) => anyStage(s.vct, D.DILEMMAS, "s3") },
+    { href: "#/dilema", emo: "📣", done: (s) => anyStage(s.vct, D.DILEMMAS, "s5") },
+    { href: "#/refleksi", emo: "🌱", done: (s) => anyStage(s.ctl, D.CTL_ACTIVITIES, "s7") && anyStage(s.vct, D.DILEMMAS, "s7") },
+  ];
+  const flowHTML = () =>
+    D.INTEGRATION_FLOW.map((f, i) => {
+      const st = STATIONS[i];
+      const done = st.done(App.state);
+      return `<a class="flow-step ${done ? "done" : ""}" href="${st.href}"><span class="emo" aria-hidden="true">${st.emo}</span><strong>${esc(f.label)}</strong><span class="small">${esc(f.detail)}</span>
+        <span class="done-tag">${done ? "✓ Selesai" : "Belum selesai"}</span></a>`;
+    }).join("");
+  const ring = (done, total, color) => {
     const pct = total ? Math.round((done / total) * 100) : 0;
-    return `<div class="ring ${theme || ""}" style="--p:${pct}" aria-hidden="true"><span>${pct}%</span></div>`;
+    return `<div class="ring" style="--p:${pct};--rc:${color}" aria-hidden="true"><span>${pct}%</span></div>`;
   };
 
   App.pages.beranda = function () {
@@ -79,7 +75,7 @@
     const p = App.state.profile;
     const cards = [
       ["#/materi", "📘", "Materi", "Konsep, sintaks, dan alur integrasi CTL–VCT beserta nilai sila dan CP."],
-      ["#/aturan", "🏠", "Aturan Nyata", `${D.CTL_ACTIVITIES.length} kegiatan CTL: aturan di rumah, sekolah, dan masyarakat.`],
+      ["#/aturan", "🚦", "Aturan Nyata", `${D.CTL_ACTIVITIES.length} kegiatan CTL: aturan di rumah, sekolah, dan masyarakat.`],
       ["#/dilema", "⚖️", "Dilema Nilai", `${D.DILEMMAS.length} dilema VCT: kejujuran, disiplin, dan saling menghargai.`],
       ["#/kuis", "📝", "Kuis Evaluasi", `${D.QUIZ.length} soal dengan pembahasan, KKM ${D.QUIZ_KKM}.`],
       ["#/refleksi", "💭", "Refleksi & Sikap", "Refleksi terstruktur, penilaian diri, dan penilaian antarteman."],
@@ -87,45 +83,48 @@
       ["#/portofolio", "📂", "Portofolio", "Ringkasan progres, ekspor untuk dosen, dan impor umpan balik."],
       ["#/dosen", "🎓", "Mode Dosen", "Impor portofolio mahasiswa, nilai dengan rubrik, dan ekspor rekap."],
     ]
-      .map(([href, icon, t, d]) => `<a class="card card-link feature" href="${href}"><span class="feature-icon" aria-hidden="true">${icon}</span><h3>${esc(t)}</h3><p class="muted small">${esc(d)}</p></a>`)
+      .map(([href, e, t, d]) => `<a class="card card-link feature" href="${href}"><span class="emo" aria-hidden="true">${e}</span><h3>${esc(t)}</h3><p class="muted small">${esc(d)}</p></a>`)
       .join("");
-    const quizPct = s.quizBest === null ? 0 : s.quizBest;
+    const pc = (r, label, value, note) => `<div class="card progress-card">${r}<div><p class="muted small" style="margin:0">${label}</p><p class="stat">${value}</p><p class="small muted" style="margin:0">${note}</p></div></div>`;
     return `
       <section class="hero">
-        <div class="hero-text">
-          <p class="eyebrow">Pendidikan Pancasila SD · Model Terpadu</p>
-          <h1>Laboratorium CTL &amp; VCT Terpadu</h1>
-          <p class="lead">Kaitkan aturan di rumah, sekolah, dan masyarakat dengan kehidupan nyata melalui Contextual Teaching and Learning,
+        <div>
+          <span class="eyebrow">Pendidikan Pancasila SD · Model Terpadu</span>
+          <h1>Laboratorium <span class="hl">CTL</span> &amp; <span class="hl">VCT</span> Terpadu</h1>
+          <p>Kaitkan aturan di rumah, sekolah, dan masyarakat dengan kehidupan nyata melalui Contextual Teaching and Learning,
           lalu gali nilai kejujuran, disiplin, dan saling menghargai di balik aturan itu melalui Value Clarification Technique.</p>
           <div class="row">
-            <a class="btn btn-secondary" href="#/aturan">Mulai dari aturan nyata</a>
-            <a class="btn btn-ghost" href="#/materi">Pelajari materi</a>
+            <a class="btn" href="#/aturan">🚦 Mulai dari aturan nyata</a>
+            <a class="btn btn-secondary" href="#/dilema">⚖️ Coba dilema nilai</a>
           </div>
-          <ul class="hero-stats">
-            <li><strong>${D.CTL_ACTIVITIES.length}</strong>kegiatan CTL</li>
-            <li><strong>${D.DILEMMAS.length}</strong>dilema VCT</li>
-            <li><strong>${D.QUIZ.length}</strong>soal kuis</li>
-          </ul>
         </div>
-        <div class="hero-art">${HERO_ART}</div>
+        <div class="hero-art" aria-hidden="true">
+          ${MASCOT}
+          <span class="float f1">🏠</span><span class="float f2">🏫</span><span class="float f3">🚦</span><span class="float f4">🤝</span>
+        </div>
       </section>
-      ${p.nama && p.nim ? `<p class="alert alert-ok">Selamat datang, <strong>${esc(p.nama)}</strong> (${esc(p.nim)}). <a href="#/pengaturan">Ubah identitas</a></p>` : App.profileForm("Mulai dengan mengisi identitas")}
+      ${
+        p.nama && p.nim
+          ? `<div class="alert alert-ok welcome"><img src="assets/maskot.svg" alt=""><p>Selamat datang, <strong>${esc(p.nama)}</strong> (${esc(p.nim)})! <a href="#/pengaturan">Ubah identitas</a></p></div>`
+          : App.profileForm("Mulai dengan mengisi identitas")
+      }
       <section class="stack" aria-labelledby="alur-title">
-        <h2 id="alur-title">Alur pembelajaran terpadu</h2>
+        <h2 id="alur-title" class="section-title"><span class="tag" aria-hidden="true">🗺️</span>Peta belajar terpadu</h2>
         <div class="flow">${flowHTML()}</div>
+        <p class="small muted">Aturan yang dipahami alasannya dan nilai yang diyakini sendiri lebih mungkin ditaati tanpa pengawasan. Karena itu CTL dan VCT dijalankan berurutan.</p>
       </section>
-      <section class="stack" aria-labelledby="progres-title" style="margin-top:32px">
-        <h2 id="progres-title">Progres Anda</h2>
-        <div class="grid grid-3">
-          <div class="card progress-card">${ring(s.ctlDone, s.ctlTotal)}<div class="pc-body"><p class="muted small">Tahap CTL selesai</p><p class="stat">${s.ctlDone}/${s.ctlTotal}</p><p class="small muted">${s.ctlComplete} kegiatan tuntas</p></div></div>
-          <div class="card progress-card">${ring(s.vctDone, s.vctTotal, "vct")}<div class="pc-body"><p class="muted small">Langkah VCT selesai</p><p class="stat">${s.vctDone}/${s.vctTotal}</p><p class="small muted">${s.vctComplete} dilema tuntas</p></div></div>
-          <div class="card progress-card">${ring(quizPct, 100, quizPct >= D.QUIZ_KKM ? "ok" : "gold")}<div class="pc-body"><p class="muted small">Kuis terbaik</p><p class="stat">${s.quizBest === null ? "–" : s.quizBest}</p><p class="small muted">${s.quizCount} percobaan · KKM ${D.QUIZ_KKM}</p></div></div>
-          <div class="card progress-card">${ring(s.refFilled, D.REFLECTION.length, "gold")}<div class="pc-body"><p class="muted small">Refleksi & sikap</p><p class="stat">${s.refFilled}/${D.REFLECTION.length}</p><p class="small muted">Penilaian diri: ${s.attitude.complete ? "lengkap" : "belum lengkap"} · ${s.peers} penilaian teman</p></div></div>
+      <section class="stack" aria-labelledby="progres-title" style="margin-top:30px">
+        <h2 id="progres-title" class="section-title"><span class="tag" aria-hidden="true">📈</span>Progres Anda</h2>
+        <div class="grid grid-4">
+          ${pc(ring(s.ctlDone, s.ctlTotal, "var(--s4)"), "Tahap CTL selesai", `${s.ctlDone}/${s.ctlTotal}`, `${s.ctlComplete} kegiatan tuntas`)}
+          ${pc(ring(s.vctDone, s.vctTotal, "var(--s2)"), "Langkah VCT selesai", `${s.vctDone}/${s.vctTotal}`, `${s.vctComplete} dilema tuntas`)}
+          ${pc(ring(s.quizBest || 0, 100, "var(--s1)"), "Kuis terbaik", s.quizBest === null ? "–" : s.quizBest, `${s.quizCount} percobaan · KKM ${D.QUIZ_KKM}`)}
+          ${pc(ring(s.refFilled, D.REFLECTION.length, "var(--s3)"), "Refleksi & sikap", `${s.refFilled}/${D.REFLECTION.length}`, `Penilaian diri: ${s.attitude.complete ? "lengkap" : "belum lengkap"} · ${s.peers} penilaian teman`)}
         </div>
       </section>
-      <section class="stack" aria-labelledby="fitur-title" style="margin-top:32px">
-        <h2 id="fitur-title">Fitur</h2>
-        <div class="grid grid-3">${cards}</div>
+      <section class="stack" aria-labelledby="fitur-title" style="margin-top:30px">
+        <h2 id="fitur-title" class="section-title"><span class="tag" aria-hidden="true">🧰</span>Fitur</h2>
+        <div class="grid grid-features">${cards}</div>
       </section>`;
   };
 

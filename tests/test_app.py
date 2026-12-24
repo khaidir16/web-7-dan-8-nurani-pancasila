@@ -114,7 +114,8 @@ class EndToEnd(Base):
         page.fill("input[name='nim']", "2201007")
         self.submit(page, "profile")
         self.assertIn("Selamat datang", page.inner_text("#app"))
-        self.assertEqual(page.locator("#app img").count(), 0)
+        self.assertEqual(page.locator("#app img[src='x']").count(), 0)
+        self.assertIn("Nisa <img src=x onerror=alert(1)>", page.inner_text("#app"))
 
         # ---- CTL: tata tertib sekolah ----
         page.goto(self.url + "#/aturan/sekolah")

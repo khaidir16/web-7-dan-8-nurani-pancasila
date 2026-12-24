@@ -35,20 +35,17 @@
     if (id) return dilPage(id);
     const cards = D.DILEMMAS.map((d) => {
       const done = C.countDone(App.stagesDone(App.state.vct[d.id]), TOTAL);
-      return `<a class="card card-link activity vct" href="#/dilema/${d.id}">
-        <div class="card-banner" aria-hidden="true"><span class="banner-tag">VCT · ${esc(d.nilai)}</span><span class="banner-icon">${esc(d.ikon)}</span></div>
-        <div class="card-body">
-        <div class="row-between"><span class="chip info">Nilai: ${esc(d.nilai)}</span>${done === TOTAL ? '<span class="chip ok">Tuntas</span>' : ""}</div>
-        <h3 style="margin-top:10px">${esc(d.judul)}</h3>
+      return `<a class="card card-link topic-card vct" href="#/dilema/${d.id}">
+        <div class="band"><span class="big" aria-hidden="true">${esc(d.ikon)}</span><span class="row"><span class="chip info">${esc(d.fase)}</span>${done === TOTAL ? '<span class="chip ok">✓ Tuntas</span>' : ""}</span></div>
+        <div class="body"><h3>${esc(d.judul)}</h3>
         <p class="small muted">${esc(d.ringkas)}</p>
-        <p class="small"><strong>${esc(d.fase)}</strong></p>
+        <p class="small"><strong>Nilai: ${esc(d.nilai)}</strong></p>
         <p>${App.silaChips(d.sila)}</p>
-        <p class="small muted">${done}/${TOTAL} langkah</p>${App.progressBar(done, TOTAL, "Progres " + d.judul)}
-        </div>
+        <p class="small muted">${done}/${TOTAL} langkah</p>${App.progressBar(done, TOTAL, "Progres " + d.judul)}</div>
       </a>`;
     }).join("");
-    return `<div class="page-hero vct"><div class="hero-icon" aria-hidden="true">⚖️</div><div><h1>Dilema Nilai (VCT)</h1>
-      <p>Hadapi dilema tentang kejujuran, disiplin, dan saling menghargai melalui tujuh langkah Value Clarification Technique: memilih, menghargai, lalu berbuat. Umpan balik menjelaskan akibat setiap pilihan dan nilai yang terkait.</p></div></div>
+    return `<div class="page-head"><h1>Dilema Nilai (VCT)</h1>
+      <p>Hadapi dilema tentang kejujuran, disiplin, dan saling menghargai melalui tujuh langkah Value Clarification Technique: memilih, menghargai, lalu berbuat. Umpan balik menjelaskan akibat setiap pilihan dan nilai yang terkait.</p></div>
       <div class="grid grid-3">${cards}</div>`;
   };
 
@@ -61,7 +58,7 @@
     App.ui.vctStage[id] = cur;
     const panel = [null, s1, s2, s3, s4, s5, s6, s7][cur](d, st);
     return `<p class="breadcrumb"><a href="#/dilema">Dilema Nilai</a> / ${esc(d.judul)}</p>
-      <div class="page-hero vct"><div class="hero-icon" aria-hidden="true">${esc(d.ikon)}</div><div><h1>${esc(d.judul)}</h1><p class="row"><span class="chip">VCT · Nilai ${esc(d.nilai.toLowerCase())}</span><span class="chip">${esc(d.fase)}</span>${App.silaChips(d.sila)}</p></div></div>
+      <div class="page-head" style="--ph-icon:'${esc(d.ikon)}'"><h1>${esc(d.judul)}</h1><p class="row"><span class="chip info">VCT · Nilai ${esc(d.nilai.toLowerCase())}</span><span class="chip">${esc(d.fase)}</span>${App.silaChips(d.sila)}</p></div>
       <section class="case-reader" aria-labelledby="dil-title">
         <div class="row-between"><h2 id="dil-title" style="font-size:1.1rem;margin:0">Cerita dilema</h2>${App.speakBtn("dil-text")}</div>
         <div id="dil-text">${d.cerita.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
@@ -115,7 +112,7 @@
     const cards = d.alternatif
       .map((a) =>
         opened.has(a.id)
-          ? `<div class="alt-card open"><span class="alt-label">Alternatif ${LETTER(a.id)}</span><span>${esc(a.teks)}</span><span class="small"><strong>Akibatnya:</strong> ${esc(a.konsekuensi)}</span></div>`
+          ? `<div class="alt-card open${App.ui.fresh === a.id ? " fresh" : ""}"><span class="alt-label">Alternatif ${LETTER(a.id)}</span><span>${esc(a.teks)}</span><span class="small"><strong>Akibatnya:</strong> ${esc(a.konsekuensi)}</span></div>`
           : `<div class="alt-card"><span class="alt-label">Alternatif ${LETTER(a.id)}</span><span>${esc(a.teks)}</span>
             <button type="button" class="btn btn-secondary btn-sm" data-action="vct-cons" data-id="${d.id}" data-alt="${a.id}" id="cons-${a.id}">Timbang akibat</button></div>`
       )
@@ -269,6 +266,7 @@
   App.actions["vct-cons"] = (el) => {
     const st = dilState(el.dataset.id);
     if (!st.opened.includes(el.dataset.alt)) st.opened.push(el.dataset.alt);
+    App.ui.fresh = el.dataset.alt;
     App.save();
     const d = findDil(el.dataset.id);
     const nextClosed = d.alternatif.find((a) => !st.opened.includes(a.id));
@@ -351,6 +349,7 @@
     const hari = C.distinctDays(st.kebiasaan);
     if (hari < MIN_HARI) return App.toast(`Catat kebiasaan minimal ${MIN_HARI} hari berbeda.`, true);
     complete(d.id, "s7", { hari, konsistensi: App.vctConsistency(d, st.kebiasaan) }, "Pembiasaan selesai. Dilema tuntas!");
+    App.confetti();
   };
 
   App.draftHooks.vct5 = function (form, el) {
