@@ -25,7 +25,7 @@ Semua data tersimpan di `localStorage` browser (kunci `nurani.v1` dan `nurani.do
 
 > Mode dosen tidak memakai login, sehingga data dosen hanya tersimpan di perangkat yang dipakai. Gunakan perangkat pribadi.
 
-Arsitektur, tampilan, dan fondasi (router, penyimpanan, rubrik berbobot, diff kata, pencocokan, portofolio, mode dosen) mengikuti website PRAKARSA (PBL + PjBL) dan JELAJAH (Discovery + Inquiry) agar seragam. Warna tema NURANI adalah ungu nila.
+Arsitektur, tampilan, dan fondasi (router, penyimpanan, rubrik berbobot, diff kata, pencocokan, portofolio, mode dosen) mengikuti website PRAKARSA (PBL + PjBL) dan JELAJAH (Discovery + Inquiry) agar seragam. Tampilan NURANI memakai ungu nila untuk CTL dan merah mawar untuk VCT, dengan aksen emas, ilustrasi hero, dan banner per kegiatan.
 
 ## Menjalankan
 

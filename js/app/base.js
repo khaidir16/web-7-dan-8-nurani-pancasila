@@ -150,8 +150,8 @@
   };
   App.lines = (text) => String(text || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
 
-  App.stepper = function (syntax, access, current, action, id) {
-    return `<ol class="stepper" aria-label="Tahapan sintaks">${syntax
+  App.stepper = function (syntax, access, current, action, id, theme) {
+    return `<ol class="stepper ${theme || ""}" aria-label="Tahapan sintaks">${syntax
       .map((s, i) => {
         const a = access[i];
         const cls = [a.done ? "done" : "", current === s.n ? "current" : ""].join(" ");

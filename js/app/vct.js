@@ -35,17 +35,20 @@
     if (id) return dilPage(id);
     const cards = D.DILEMMAS.map((d) => {
       const done = C.countDone(App.stagesDone(App.state.vct[d.id]), TOTAL);
-      return `<a class="card card-link accent" href="#/dilema/${d.id}">
+      return `<a class="card card-link activity vct" href="#/dilema/${d.id}">
+        <div class="card-banner" aria-hidden="true"><span class="banner-tag">VCT · ${esc(d.nilai)}</span><span class="banner-icon">${esc(d.ikon)}</span></div>
+        <div class="card-body">
         <div class="row-between"><span class="chip info">Nilai: ${esc(d.nilai)}</span>${done === TOTAL ? '<span class="chip ok">Tuntas</span>' : ""}</div>
         <h3 style="margin-top:10px">${esc(d.judul)}</h3>
         <p class="small muted">${esc(d.ringkas)}</p>
         <p class="small"><strong>${esc(d.fase)}</strong></p>
         <p>${App.silaChips(d.sila)}</p>
         <p class="small muted">${done}/${TOTAL} langkah</p>${App.progressBar(done, TOTAL, "Progres " + d.judul)}
+        </div>
       </a>`;
     }).join("");
-    return `<div class="page-head"><h1>Dilema Nilai (VCT)</h1>
-      <p>Hadapi dilema tentang kejujuran, disiplin, dan saling menghargai melalui tujuh langkah Value Clarification Technique: memilih, menghargai, lalu berbuat. Umpan balik menjelaskan akibat setiap pilihan dan nilai yang terkait.</p></div>
+    return `<div class="page-hero vct"><div class="hero-icon" aria-hidden="true">⚖️</div><div><h1>Dilema Nilai (VCT)</h1>
+      <p>Hadapi dilema tentang kejujuran, disiplin, dan saling menghargai melalui tujuh langkah Value Clarification Technique: memilih, menghargai, lalu berbuat. Umpan balik menjelaskan akibat setiap pilihan dan nilai yang terkait.</p></div></div>
       <div class="grid grid-3">${cards}</div>`;
   };
 
@@ -58,13 +61,13 @@
     App.ui.vctStage[id] = cur;
     const panel = [null, s1, s2, s3, s4, s5, s6, s7][cur](d, st);
     return `<p class="breadcrumb"><a href="#/dilema">Dilema Nilai</a> / ${esc(d.judul)}</p>
-      <div class="page-head"><h1>${esc(d.judul)}</h1><p class="row"><span class="chip info">Nilai: ${esc(d.nilai)}</span><span class="chip">${esc(d.fase)}</span>${App.silaChips(d.sila)}</p></div>
+      <div class="page-hero vct"><div class="hero-icon" aria-hidden="true">${esc(d.ikon)}</div><div><h1>${esc(d.judul)}</h1><p class="row"><span class="chip">VCT · Nilai ${esc(d.nilai.toLowerCase())}</span><span class="chip">${esc(d.fase)}</span>${App.silaChips(d.sila)}</p></div></div>
       <section class="case-reader" aria-labelledby="dil-title">
         <div class="row-between"><h2 id="dil-title" style="font-size:1.1rem;margin:0">Cerita dilema</h2>${App.speakBtn("dil-text")}</div>
         <div id="dil-text">${d.cerita.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
       </section>
       <details style="margin-top:12px"><summary>Pertanyaan pemantik</summary><ul>${d.pemantik.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></details>
-      ${App.stepper(D.VCT_SYNTAX, access, cur, "vct-stage", id)}
+      ${App.stepper(D.VCT_SYNTAX, access, cur, "vct-stage", id, "vct")}
       <section class="card accent" aria-labelledby="stage-title">${App.stageIntro(D.VCT_SYNTAX, cur, TOTAL, stageLabel(cur), "Langkah")}${panel}</section>`;
   }
 

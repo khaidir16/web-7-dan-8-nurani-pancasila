@@ -33,11 +33,11 @@
   ];
 
   const INTEGRATION_FLOW = [
-    { label: "Pengalaman nyata tentang aturan", detail: "Menggali pengalaman dan mengamati aturan di rumah, sekolah, dan masyarakat (CTL 1–2)" },
-    { label: "Memahami alasan aturan", detail: "Bertanya, berdiskusi, dan mengamati model perilaku taat aturan (CTL 3–5)" },
-    { label: "Dilema nilai", detail: "Menghadapi dilema serta menimbang alternatif dan akibatnya (VCT 1–3)" },
-    { label: "Memilih dan menegaskan nilai", detail: "Menghargai pilihan dan menyatakan sikap di depan orang lain (VCT 4–5)" },
-    { label: "Bertindak dan refleksi", detail: "Refleksi, jurnal ketaatan aturan, dan pembiasaan nilai (CTL 6–7, VCT 6–7)" },
+    { model: "ctl", label: "Pengalaman nyata tentang aturan", detail: "Menggali pengalaman dan mengamati aturan di rumah, sekolah, dan masyarakat (CTL 1–2)" },
+    { model: "ctl", label: "Memahami alasan aturan", detail: "Bertanya, berdiskusi, dan mengamati model perilaku taat aturan (CTL 3–5)" },
+    { model: "vct", label: "Dilema nilai", detail: "Menghadapi dilema serta menimbang alternatif dan akibatnya (VCT 1–3)" },
+    { model: "vct", label: "Memilih dan menegaskan nilai", detail: "Menghargai pilihan dan menyatakan sikap di depan orang lain (VCT 4–5)" },
+    { model: "both", label: "Bertindak dan refleksi", detail: "Refleksi, jurnal ketaatan aturan, dan pembiasaan nilai (CTL 6–7, VCT 6–7)" },
   ];
 
   const NARASUMBER = ["Orang tua", "Guru", "Teman", "Tokoh masyarakat/petugas"];
@@ -47,6 +47,7 @@
     {
       id: "rumah",
       judul: "Aturan di Rumah Dina",
+      ikon: "🏠",
       lingkungan: "Rumah",
       fase: "Fase A–B (Kelas 1–4)",
       sila: [2, 5],
@@ -95,6 +96,7 @@
     {
       id: "sekolah",
       judul: "Tata Tertib Kelas 4",
+      ikon: "🏫",
       lingkungan: "Sekolah",
       fase: "Fase B (Kelas 3–4)",
       sila: [4, 5],
@@ -143,6 +145,7 @@
     {
       id: "masyarakat",
       judul: "Aturan di Jalan dan Tempat Umum",
+      ikon: "🚦",
       lingkungan: "Masyarakat",
       fase: "Fase B–C (Kelas 4–6)",
       sila: [2, 5],
@@ -196,6 +199,7 @@
     {
       id: "kejujuran",
       judul: "Lembar Jawaban di Meja Sebelah",
+      ikon: "📝",
       nilai: "Kejujuran",
       fase: "Fase B (Kelas 3–4)",
       sila: [1, 2],
@@ -220,6 +224,7 @@
     {
       id: "disiplin",
       judul: "Bermain Bola atau Piket?",
+      ikon: "⏰",
       nilai: "Disiplin",
       fase: "Fase A–B (Kelas 2–4)",
       sila: [2, 5],
@@ -244,6 +249,7 @@
     {
       id: "menghargai",
       judul: "Pendapat Sinta dan Waktu Salat Rudi",
+      ikon: "🤝",
       nilai: "Saling menghargai",
       fase: "Fase B–C (Kelas 4–6)",
       sila: [1, 3, 4],

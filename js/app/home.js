@@ -29,49 +29,101 @@
     App.render();
   };
 
-  const flowHTML = () => D.INTEGRATION_FLOW.map((f) => `<div class="flow-step"><strong>${esc(f.label)}</strong><span class="small">${esc(f.detail)}</span></div>`).join("");
+  const FLOW_TAG = { ctl: "CTL", vct: "VCT", both: "CTL + VCT" };
+  const flowHTML = () =>
+    D.INTEGRATION_FLOW.map(
+      (f) => `<div class="flow-step ${f.model}"><span class="flow-tag">${FLOW_TAG[f.model]}</span><strong>${esc(f.label)}</strong><span class="small">${esc(f.detail)}</span></div>`
+    ).join("");
+
+  // Ilustrasi hero: rumah, sekolah, dan lampu lalu lintas (aturan) dengan hati berbintang (nilai).
+  const HERO_ART = `<svg viewBox="0 0 360 300" aria-hidden="true" focusable="false">
+    <circle cx="180" cy="150" r="138" fill="rgba(255,255,255,0.10)"/>
+    <circle cx="180" cy="150" r="104" fill="rgba(255,255,255,0.08)"/>
+    <rect x="30" y="236" width="300" height="34" rx="17" fill="rgba(255,255,255,0.18)"/>
+    <path d="M60 252h240" stroke="#fff" stroke-width="3" stroke-dasharray="12 10" opacity="0.6"/>
+    <g>
+      <path d="M44 160l46-38 46 38z" fill="#f2c94c"/>
+      <rect x="54" y="158" width="72" height="80" rx="6" fill="#fff"/>
+      <rect x="80" y="196" width="22" height="42" rx="4" fill="#4b3a9e"/>
+      <rect x="62" y="172" width="16" height="16" rx="3" fill="#cfc6f5"/>
+      <rect x="104" y="172" width="16" height="16" rx="3" fill="#cfc6f5"/>
+    </g>
+    <g>
+      <rect x="226" y="150" width="104" height="88" rx="6" fill="#fff"/>
+      <path d="M218 152l60-30 60 30z" fill="#ec5f7f"/>
+      <rect x="270" y="200" width="18" height="38" rx="3" fill="#b4234a"/>
+      ${[236, 256, 292, 312].map((x) => `<rect x="${x}" y="166" width="12" height="14" rx="2" fill="#fbd3dc"/>`).join("")}
+      <path d="M279 122V84" stroke="#fff" stroke-width="3"/>
+      <rect x="280" y="84" width="30" height="10" fill="#e02b2b"/><rect x="280" y="94" width="30" height="10" fill="#fff"/>
+    </g>
+    <g>
+      <rect x="174" y="176" width="10" height="64" rx="3" fill="#2e2366"/>
+      <rect x="160" y="122" width="38" height="76" rx="12" fill="#2e2366"/>
+      <circle cx="179" cy="140" r="9" fill="#ff5a5a"/><circle cx="179" cy="161" r="9" fill="#f2c94c"/><circle cx="179" cy="182" r="9" fill="#4cd07d"/>
+    </g>
+    <g transform="translate(180 62)">
+      <circle r="40" fill="#fff"/>
+      <path d="M0 22S-22 9-22-6c0-7 5-12 11-12 5 0 8 3 11 7 3-4 6-7 11-7 6 0 11 5 11 12C22 9 0 22 0 22z" fill="#b4234a"/>
+      <path d="M0-12l2.6 5.3 5.8.8-4.2 4.1 1 5.8L0 1.3-5.2 4l1-5.8-4.2-4.1 5.8-.8z" fill="#f2c94c"/>
+    </g>
+    <circle cx="96" cy="88" r="6" fill="#f2c94c"/><circle cx="276" cy="52" r="4" fill="#fff"/><circle cx="318" cy="112" r="5" fill="#f2c94c"/><circle cx="40" cy="126" r="4" fill="#fff"/>
+  </svg>`;
+
+  const ring = (done, total, theme) => {
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return `<div class="ring ${theme || ""}" style="--p:${pct}" aria-hidden="true"><span>${pct}%</span></div>`;
+  };
 
   App.pages.beranda = function () {
     const s = App.summary(App.state);
     const p = App.state.profile;
     const cards = [
-      ["#/materi", "📘 Materi", "Konsep, sintaks, dan alur integrasi CTL–VCT beserta nilai sila dan CP."],
-      ["#/aturan", "🏠 Aturan Nyata", `${D.CTL_ACTIVITIES.length} kegiatan CTL: aturan di rumah, sekolah, dan masyarakat.`],
-      ["#/dilema", "⚖️ Dilema Nilai", `${D.DILEMMAS.length} dilema VCT: kejujuran, disiplin, dan saling menghargai.`],
-      ["#/kuis", "📝 Kuis Evaluasi", `${D.QUIZ.length} soal dengan pembahasan, KKM ${D.QUIZ_KKM}.`],
-      ["#/refleksi", "💭 Refleksi & Sikap", "Refleksi terstruktur, penilaian diri, dan penilaian antarteman."],
-      ["#/lkpd", "🖨️ LKPD", "Cetak atau unduh LKPD CTL dan VCT untuk siswa SD."],
-      ["#/portofolio", "📂 Portofolio", "Ringkasan progres, ekspor untuk dosen, dan impor umpan balik."],
-      ["#/dosen", "🎓 Mode Dosen", "Impor portofolio mahasiswa, nilai dengan rubrik, dan ekspor rekap."],
+      ["#/materi", "📘", "Materi", "Konsep, sintaks, dan alur integrasi CTL–VCT beserta nilai sila dan CP."],
+      ["#/aturan", "🏠", "Aturan Nyata", `${D.CTL_ACTIVITIES.length} kegiatan CTL: aturan di rumah, sekolah, dan masyarakat.`],
+      ["#/dilema", "⚖️", "Dilema Nilai", `${D.DILEMMAS.length} dilema VCT: kejujuran, disiplin, dan saling menghargai.`],
+      ["#/kuis", "📝", "Kuis Evaluasi", `${D.QUIZ.length} soal dengan pembahasan, KKM ${D.QUIZ_KKM}.`],
+      ["#/refleksi", "💭", "Refleksi & Sikap", "Refleksi terstruktur, penilaian diri, dan penilaian antarteman."],
+      ["#/lkpd", "🖨️", "LKPD", "Cetak atau unduh LKPD CTL dan VCT untuk siswa SD."],
+      ["#/portofolio", "📂", "Portofolio", "Ringkasan progres, ekspor untuk dosen, dan impor umpan balik."],
+      ["#/dosen", "🎓", "Mode Dosen", "Impor portofolio mahasiswa, nilai dengan rubrik, dan ekspor rekap."],
     ]
-      .map(([href, t, d]) => `<a class="card card-link" href="${href}"><h3>${t}</h3><p class="muted small">${esc(d)}</p></a>`)
+      .map(([href, icon, t, d]) => `<a class="card card-link feature" href="${href}"><span class="feature-icon" aria-hidden="true">${icon}</span><h3>${esc(t)}</h3><p class="muted small">${esc(d)}</p></a>`)
       .join("");
+    const quizPct = s.quizBest === null ? 0 : s.quizBest;
     return `
       <section class="hero">
-        <p class="small" style="letter-spacing:.08em;text-transform:uppercase;opacity:.9">Pendidikan Pancasila SD · Model Terpadu</p>
-        <h1>Laboratorium CTL &amp; VCT Terpadu</h1>
-        <p>Kaitkan aturan di rumah, sekolah, dan masyarakat dengan kehidupan nyata melalui Contextual Teaching and Learning,
-        lalu gali nilai kejujuran, disiplin, dan saling menghargai di balik aturan itu melalui Value Clarification Technique.</p>
-        <div class="row">
-          <a class="btn btn-secondary" href="#/aturan">Mulai dari aturan nyata</a>
-          <a class="btn btn-ghost" style="color:#fff;border-color:#fff" href="#/materi">Pelajari materi</a>
+        <div class="hero-text">
+          <p class="eyebrow">Pendidikan Pancasila SD · Model Terpadu</p>
+          <h1>Laboratorium CTL &amp; VCT Terpadu</h1>
+          <p class="lead">Kaitkan aturan di rumah, sekolah, dan masyarakat dengan kehidupan nyata melalui Contextual Teaching and Learning,
+          lalu gali nilai kejujuran, disiplin, dan saling menghargai di balik aturan itu melalui Value Clarification Technique.</p>
+          <div class="row">
+            <a class="btn btn-secondary" href="#/aturan">Mulai dari aturan nyata</a>
+            <a class="btn btn-ghost" href="#/materi">Pelajari materi</a>
+          </div>
+          <ul class="hero-stats">
+            <li><strong>${D.CTL_ACTIVITIES.length}</strong>kegiatan CTL</li>
+            <li><strong>${D.DILEMMAS.length}</strong>dilema VCT</li>
+            <li><strong>${D.QUIZ.length}</strong>soal kuis</li>
+          </ul>
         </div>
+        <div class="hero-art">${HERO_ART}</div>
       </section>
       ${p.nama && p.nim ? `<p class="alert alert-ok">Selamat datang, <strong>${esc(p.nama)}</strong> (${esc(p.nim)}). <a href="#/pengaturan">Ubah identitas</a></p>` : App.profileForm("Mulai dengan mengisi identitas")}
       <section class="stack" aria-labelledby="alur-title">
         <h2 id="alur-title">Alur pembelajaran terpadu</h2>
         <div class="flow">${flowHTML()}</div>
       </section>
-      <section class="stack" aria-labelledby="progres-title" style="margin-top:28px">
+      <section class="stack" aria-labelledby="progres-title" style="margin-top:32px">
         <h2 id="progres-title">Progres Anda</h2>
         <div class="grid grid-3">
-          <div class="card"><p class="muted small">Tahap CTL selesai</p><p class="stat">${s.ctlDone}/${s.ctlTotal}</p>${App.progressBar(s.ctlDone, s.ctlTotal, "Progres CTL")}<p class="small muted">${s.ctlComplete} kegiatan tuntas</p></div>
-          <div class="card"><p class="muted small">Langkah VCT selesai</p><p class="stat">${s.vctDone}/${s.vctTotal}</p>${App.progressBar(s.vctDone, s.vctTotal, "Progres VCT")}<p class="small muted">${s.vctComplete} dilema tuntas</p></div>
-          <div class="card"><p class="muted small">Kuis terbaik</p><p class="stat">${s.quizBest === null ? "–" : s.quizBest}</p><p class="small muted">${s.quizCount} percobaan · KKM ${D.QUIZ_KKM}</p></div>
-          <div class="card"><p class="muted small">Refleksi & sikap</p><p class="stat">${s.refFilled}/${D.REFLECTION.length}</p><p class="small muted">Penilaian diri: ${s.attitude.complete ? "lengkap" : "belum lengkap"} · ${s.peers} penilaian teman</p></div>
+          <div class="card progress-card">${ring(s.ctlDone, s.ctlTotal)}<div class="pc-body"><p class="muted small">Tahap CTL selesai</p><p class="stat">${s.ctlDone}/${s.ctlTotal}</p><p class="small muted">${s.ctlComplete} kegiatan tuntas</p></div></div>
+          <div class="card progress-card">${ring(s.vctDone, s.vctTotal, "vct")}<div class="pc-body"><p class="muted small">Langkah VCT selesai</p><p class="stat">${s.vctDone}/${s.vctTotal}</p><p class="small muted">${s.vctComplete} dilema tuntas</p></div></div>
+          <div class="card progress-card">${ring(quizPct, 100, quizPct >= D.QUIZ_KKM ? "ok" : "gold")}<div class="pc-body"><p class="muted small">Kuis terbaik</p><p class="stat">${s.quizBest === null ? "–" : s.quizBest}</p><p class="small muted">${s.quizCount} percobaan · KKM ${D.QUIZ_KKM}</p></div></div>
+          <div class="card progress-card">${ring(s.refFilled, D.REFLECTION.length, "gold")}<div class="pc-body"><p class="muted small">Refleksi & sikap</p><p class="stat">${s.refFilled}/${D.REFLECTION.length}</p><p class="small muted">Penilaian diri: ${s.attitude.complete ? "lengkap" : "belum lengkap"} · ${s.peers} penilaian teman</p></div></div>
         </div>
       </section>
-      <section class="stack" aria-labelledby="fitur-title" style="margin-top:28px">
+      <section class="stack" aria-labelledby="fitur-title" style="margin-top:32px">
         <h2 id="fitur-title">Fitur</h2>
         <div class="grid grid-3">${cards}</div>
       </section>`;
